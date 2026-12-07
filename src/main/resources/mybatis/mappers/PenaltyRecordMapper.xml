@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.application.mapper.PenaltyRecordMapper">
+
+    <!--
+        行级锁读违约金记录（支付违约金的并发控制点）：
+        FOR UPDATE 锁定 penalty 行（必须在事务内调用），并发重复支付串行化——
+        后到者锁行后读到"已支付"状态直接拒绝，杜绝"双双通过状态检查后各自扣款"的双重扣款。
+    -->
+    <select id="selectByIdForUpdate" resultType="com.library.application.model.entity.PenaltyRecord">
+        SELECT *
+        FROM penalty_record
+        WHERE id = #{penaltyId}
+        FOR UPDATE
+    </select>
+
+</mapper>

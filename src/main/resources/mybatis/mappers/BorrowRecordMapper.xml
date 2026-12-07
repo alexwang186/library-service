@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.application.mapper.BorrowRecordMapper">
+
+    <!--
+        行级锁读借阅记录（在线阅读的并发控制点）：
+        FOR UPDATE 锁定 borrow_record 行（必须在事务内调用），与归还的带 status 条件 UPDATE
+        同行走锁互斥——归还先提交则此处锁行后读到"已归还"（409 阅读授权终止）；
+        校验通过则说明校验时刻记录确为"借阅中"，关闭"校验通过后瞬间被归还"的竞态窗口。
+    -->
+    <select id="selectByIdForUpdate" resultType="com.library.application.model.entity.BorrowRecord">
+        SELECT *
+        FROM borrow_record
+        WHERE id = #{borrowId}
+        FOR UPDATE
+    </select>
+
+</mapper>
